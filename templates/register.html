@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body class="landing-page">
+
+    <div class="landing-container">
+        <h1>Register</h1>
+
+        <input type="text" id="name" placeholder="Name" required><br><br>
+        <input type="email" id="email" placeholder="Email" required><br><br>
+        <input type="password" id="password" placeholder="Password" required><br><br>
+
+        <select id="role" required>
+            <option value="">Select Role</option>
+            <option value="patient">Patient</option>
+            <option value="hospital">Hospital</option>
+        </select><br><br>
+
+        <button class="primary-btn" type="button" onclick="registerUser()">
+            Register
+        </button>
+
+        <p id="error" style="color:red; margin-top:15px;"></p>
+
+        <p style="margin-top:20px;">
+            Already registered?
+            <a href="/login">Login</a>
+        </p>
+    </div>
+
+    <script>
+        function registerUser() {
+            const name = document.getElementById("name").value;
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+            const role = document.getElementById("role").value;
+            const errorEl = document.getElementById("error");
+
+            errorEl.innerText = "";
+
+            if (!name || !email || !password || !role) {
+                errorEl.innerText = "All fields are required";
+                return;
+            }
+
+            fetch("/auth/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    name: name,
+                    email: email,
+                    password: password,
+                    role: role
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.message) {
+                        alert("Registration successful! Please login.");
+                        window.location.href = "/login";
+                    } else {
+                        errorEl.innerText = data.error || "Registration failed";
+                    }
+                })
+                .catch(() => {
+                    errorEl.innerText = "Server error. Try again.";
+                });
+        }
+    </script>
+
+</body>
+
+</html>

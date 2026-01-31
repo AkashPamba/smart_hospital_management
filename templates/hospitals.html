@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Find Hospitals</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body class="patient-page">
+
+    <div class="page-container">
+
+        <h1>Find Hospitals</h1>
+        <p>Search hospitals by city or use auto-detect location</p>
+
+        <!-- SEARCH -->
+        <div class="search-box">
+            <input type="text" id="locationInput" placeholder="Enter city or village">
+            <button onclick="searchHospitals()">Search</button>
+        </div>
+
+        <h2>Registered Hospitals</h2>
+        <div id="internalHospitals"></div>
+
+        <h2>Other Nearby Hospitals (External)</h2>
+        <div id="externalHospitals"></div>
+
+    </div>
+
+    <script>
+        /* ===============================
+           SEARCH REGISTERED HOSPITALS
+        =============================== */
+        function searchHospitals() {
+
+            const city = document
+                .getElementById("locationInput")
+                .value.trim()
+                .toLowerCase();
+
+            if (!city) {
+                alert("Please enter a city");
+                return;
+            }
+
+            fetch("/hospital/list")
+                .then(res => res.json())
+                .then(data => {
+
+                    const container = document.getElementById("internalHospitals");
+                    container.innerHTML = "";
+
+                    const filtered = data.filter(h =>
+                        h.city.toLowerCase() === city
+                    );
+
+                    if (filtered.length === 0) {
+                        container.innerHTML =
+                            "<p>No registered hospitals found in this city.</p>";
+                        return;
+                    }
+
+                    filtered.forEach(h => {
+
+                        container.innerHTML += `
+                    <div class="hospital-card">
+                        <h3>${h.name}</h3>
+                        <p>City: ${h.city}</p>
+                        <p>Verified: ${h.verified ? "Yes" : "No"}</p>
+
+                        <button onclick="viewBeds(${h.id})">
+                            View Bed Availability
+                        </button>
+                    </div>
+                `;
+
+                    });
+
+                });
+
+            // External hospitals
+            searchExternalHospitals(city);
+        }
+
+        /* ===============================
+           VIEW BEDS
+        =============================== */
+        function viewBeds(hospitalId) {
+            window.location.href =
+                "/beds.html?hospital_id=" + hospitalId;
+        }
+
+        /* ===============================
+           EXTERNAL HOSPITALS (OSM)
+        =============================== */
+        function searchExternalHospitals(city) {
+
+            const externalContainer =
+                document.getElementById("externalHospitals");
+
+            externalContainer.innerHTML =
+                "Loading external hospitals...";
+
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${city}`)
+                .then(res => res.json())
+                .then(loc => {
+
+                    if (loc.length === 0) {
+                        externalContainer.innerHTML =
+                            "<p>No location found.</p>";
+                        return;
+                    }
+
+                    const lat = loc[0].lat;
+                    const lon = loc[0].lon;
+
+                    const query = `
+                [out:json];
+                node["amenity"="hospital"](around:5000,${lat},${lon});
+                out;
+            `;
+
+                    fetch("https://overpass-api.de/api/interpreter", {
+                        method: "POST",
+                        body: query
+                    })
+                        .then(res => res.json())
+                        .then(data => {
+
+                            externalContainer.innerHTML = "";
+
+                            if (data.elements.length === 0) {
+                                externalContainer.innerHTML =
+                                    "<p>No external hospitals found.</p>";
+                                return;
+                            }
+
+                            data.elements.forEach(h => {
+
+                                externalContainer.innerHTML += `
+                        <div class="hospital-card external">
+                            <h3>${h.tags.name || "Unnamed Hospital"}</h3>
+                            <p>Source: OpenStreetMap</p>
+                            <button disabled>External Hospital</button>
+                        </div>
+                    `;
+
+                            });
+
+                        });
+
+                });
+
+        }
+    </script>
+
+</body>
+
+</html>

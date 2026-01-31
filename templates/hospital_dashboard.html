@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Hospital Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body class="hospital-page">
+
+    <div class="page-container">
+
+        <h1>🏥 Hospital Dashboard</h1>
+        <p>Manage your hospital information & bed availability</p>
+
+        <!-- ========================= -->
+        <!-- HOSPITAL INFO -->
+        <!-- ========================= -->
+        <div class="card-grid">
+
+            <div class="info-card">
+                <h3>Hospital Name</h3>
+                <p id="hospitalName">Loading...</p>
+            </div>
+
+            <div class="info-card">
+                <h3>City</h3>
+                <p id="hospitalCity">Loading...</p>
+            </div>
+
+            <div class="info-card">
+                <h3>Total Doctors</h3>
+                <p id="doctorCount">0</p>
+            </div>
+
+        </div>
+
+        <!-- ========================= -->
+        <!-- ADD / UPDATE BEDS -->
+        <!-- ========================= -->
+
+        <h2>Add / Update Bed Availability</h2>
+
+        <div class="form-card">
+
+            <input id="bedType" placeholder="Bed Type (ICU / General / Oxygen)">
+            <input id="totalBeds" type="number" placeholder="Total Beds">
+            <input id="availableBeds" type="number" placeholder="Available Beds">
+
+            <button class="primary-btn" onclick="addBed()">
+                Save Bed Info
+            </button>
+
+            <p id="bedMsg"></p>
+
+        </div>
+
+        <!-- ========================= -->
+        <!-- BED LIST -->
+        <!-- ========================= -->
+
+        <h2>Current Beds</h2>
+
+        <div id="bedList" class="bed-grid"></div>
+
+    </div>
+
+    <script>
+
+        const hospitalId = localStorage.getItem("hospital_id");
+
+        /* ================================
+           LOAD HOSPITAL INFO
+        ================================ */
+
+        fetch("/hospital/details/" + hospitalId)
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("hospitalName").innerText = data.name;
+                document.getElementById("hospitalCity").innerText = data.city;
+                document.getElementById("doctorCount").innerText = data.doctors;
+            });
+
+        /* ================================
+           LOAD BEDS
+        ================================ */
+
+        function loadBeds() {
+            fetch("/hospital/beds/" + hospitalId)
+                .then(res => res.json())
+                .then(data => {
+                    const box = document.getElementById("bedList");
+                    box.innerHTML = "";
+
+                    data.forEach(b => {
+                        box.innerHTML += `
+            <div class="bed-card">
+                <h4>${b.bed_type}</h4>
+                <p>Total: ${b.total}</p>
+                <p>Available: ${b.available}</p>
+            </div>
+            `;
+                    })
+                })
+        }
+
+        loadBeds();
+
+        /* ================================
+           ADD BED
+        ================================ */
+
+        function addBed() {
+
+            fetch("/hospital/add-beds", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    hospital_id: hospitalId,
+                    bed_type: document.getElementById("bedType").value,
+                    total: document.getElementById("totalBeds").value,
+                    available: document.getElementById("availableBeds").value
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById("bedMsg").innerText = data.message;
+                    loadBeds();
+                })
+        }
+
+    </script>
+
+</body>
+
+</html>

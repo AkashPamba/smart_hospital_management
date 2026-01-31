@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Login | Smart Hospital System</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <div class="landing-container">
+        <h1>Login</h1>
+        <p>Select your role to continue</p>
+
+        <input type="email" id="email" placeholder="Email" required>
+        <input type="password" id="password" placeholder="Password" required>
+
+        <!-- ROLE SELECTION -->
+        <select id="role" required>
+            <option value="">Select Role</option>
+            <option value="patient">Patient</option>
+            <option value="hospital">Hospital</option>
+        </select>
+
+        <button class="primary-btn" onclick="loginUser()">Login</button>
+
+        <p id="error" style="color:red; margin-top:10px;"></p>
+
+        <p style="margin-top:15px;">
+            New user? <a href="/register">Register here</a>
+        </p>
+    </div>
+
+    <script>
+        function loginUser() {
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+            const role = document.getElementById("role").value;
+            const errorEl = document.getElementById("error");
+
+            errorEl.innerText = "";
+
+            if (!email || !password || !role) {
+                errorEl.innerText = "All fields are required";
+                return;
+            }
+
+            fetch("/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password, role })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.access_token) {
+                        localStorage.setItem("token", data.access_token);
+                        localStorage.setItem("hospital_id", data.hospital_id);
+
+
+                        // 🔀 ROLE-BASED REDIRECT
+                        if (data.role === "hospital") {
+                            window.location.href = "/hospital/dashboard";
+                        } else {
+                            window.location.href = "/patient";
+                        }
+                    } else {
+                        errorEl.innerText = data.error || "Login failed";
+                    }
+                })
+                .catch(() => {
+                    errorEl.innerText = "Server error. Try again.";
+                });
+        }
+    </script>
+
+</body>
+
+</html>

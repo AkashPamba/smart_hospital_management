@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Bed Availability</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body class="patient-page">
+
+    <div class="page-container">
+        <!-- HEADER -->
+        <h1>Bed Availability</h1>
+
+        <p id="hospitalName" style="font-size:18px; font-weight:600;"></p>
+        <p id="doctorCount"></p>
+
+        <!-- BED CARDS -->
+        <div id="bedContainer" style="margin-top:40px;"></div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const hospitalId = params.get("hospital_id");
+
+        fetch(`/hospital/details/${hospitalId}`)
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("hospitalName").innerText = data.name;
+                document.getElementById("doctorCount").innerText =
+                    `Doctors Available: ${data.doctors}`;
+
+                const container = document.getElementById("bedContainer");
+                container.innerHTML = "";
+
+                data.beds.forEach(b => {
+                    let statusClass = "bed-ok";
+                    let statusText = "Available";
+
+                    if (b.available === 0) {
+                        statusClass = "bed-none";
+                        statusText = "Not Available";
+                    } else if (b.available <= 3) {
+                        statusClass = "bed-low";
+                        statusText = "Limited";
+                    }
+
+                    container.innerHTML += `
+                        <div class="hospital-card">
+                            <h3>${b.type}</h3>
+
+
+                            <p>Total Beds: ${b.total}</p>
+                            <p class="${statusClass}">
+                                Available: ${b.available} (${statusText})
+                            </p>
+
+                            <button class="primary-btn"
+                                ${b.available === 0 ? "disabled" : ""}
+                                style="margin-top:15px;">
+                                Book Bed
+                            </button>
+                        </div>
+                    `;
+                });
+            })
+            .catch(() => {
+                alert("Failed to load bed data");
+            });
+    </script>
+
+</body>
+
+</html>

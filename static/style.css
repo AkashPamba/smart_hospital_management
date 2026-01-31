@@ -1,0 +1,302 @@
+/* ======================
+   GLOBAL RESET
+====================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    color: #0f172a;
+    min-height: 100vh;
+}
+
+/* ======================
+   BACKGROUNDS
+====================== */
+
+/* Patient pages */
+body.patient-page {
+    background:
+        linear-gradient(135deg, rgba(219, 234, 254, 0.85), rgba(241, 245, 249, 0.85)),
+        url('/static/bed.jpg');
+}
+
+/* Hospital pages */
+body.hospital-page {
+    background:
+        linear-gradient(135deg, rgba(219, 234, 254, 0.85), rgba(241, 245, 249, 0.85)),
+        url('/static/hospital-management-system.webp');
+}
+
+/* Landing & login pages */
+body.landing-page {
+    background:
+        linear-gradient(135deg, rgba(219, 234, 254, 0.85), rgba(241, 245, 249, 0.85)),
+        url('/static/second.jpg');
+}
+
+/* ======================
+   COMMON CONTAINERS
+====================== */
+.landing-container,
+.page-container {
+    max-width: 900px;
+    margin: 80px auto;
+    background: #ffffff;
+    padding: 40px;
+    border-radius: 16px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+    animation: slideFade 0.8s ease;
+}
+
+/* Animation */
+@keyframes slideFade {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ======================
+   HEADINGS & TEXT
+====================== */
+h1 {
+    text-align: center;
+    margin-bottom: 15px;
+    color: #0284c7;
+}
+
+h2 {
+    margin-top: 30px;
+    margin-bottom: 10px;
+    color: #0369a1;
+}
+
+p {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #475569;
+    line-height: 1.6;
+}
+
+/* ======================
+   INPUTS & SELECT
+====================== */
+input,
+select {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    margin-bottom: 15px;
+    font-size: 15px;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: #0284c7;
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+}
+
+/* ======================
+   BUTTONS
+====================== */
+button,
+.primary-btn {
+    background: #0284c7;
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+button:hover,
+.primary-btn:hover {
+    background: #0369a1;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(2, 132, 199, 0.25);
+}
+
+button:disabled {
+    background: #cbd5e1;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+/* ======================
+   SEARCH BAR
+====================== */
+.search-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.search-box input {
+    flex: 1;
+}
+
+/* ======================
+   HOSPITAL LIST GRID
+====================== */
+#internalHospitals,
+#externalHospitals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+/* ======================
+   HOSPITAL CARD
+====================== */
+.hospital-card {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.06);
+    transition: all 0.3s ease;
+}
+
+.hospital-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 35px rgba(0, 0, 0, 0.12);
+}
+
+.hospital-card h3 {
+    color: #0284c7;
+    margin-bottom: 8px;
+}
+
+.hospital-card p {
+    text-align: left;
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+/* External hospitals */
+.hospital-card.external {
+    border-left: 5px solid #94a3b8;
+    background: #f8fafc;
+}
+
+/* ======================
+   BED STATUS COLORS
+====================== */
+.bed-ok {
+    color: #22c55e;
+    font-weight: bold;
+}
+
+.bed-low {
+    color: #f97316;
+    font-weight: bold;
+}
+
+.bed-none {
+    color: #ef4444;
+    font-weight: bold;
+}
+
+/* ======================
+   LINKS
+====================== */
+a {
+    color: #0284c7;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* ======================
+   MOBILE RESPONSIVE
+====================== */
+@media (max-width: 600px) {
+
+    .search-box {
+        flex-direction: column;
+    }
+
+    .landing-container,
+    .page-container {
+        margin: 30px 15px;
+        padding: 25px;
+    }
+
+}
+
+/* ===============================
+   DASHBOARD CARDS
+================================*/
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.info-card {
+    background: #f0f9ff;
+    padding: 25px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.info-card h3 {
+    color: #0284c7;
+    margin-bottom: 10px;
+}
+
+/* ===============================
+   FORM CARD
+================================*/
+
+.form-card {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    margin-bottom: 30px;
+}
+
+/* ===============================
+   BED GRID
+================================*/
+
+.bed-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.bed-card {
+    background: #ecfeff;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.bed-card h4 {
+    color: #0369a1;
+    margin-bottom: 8px;
+}

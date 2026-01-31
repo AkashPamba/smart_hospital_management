@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Book Bed</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body class="patient-page">
+    <div class="landing-container">
+        <h1>Confirm Booking</h1>
+
+        <p id="info"></p>
+
+        <button class="primary-btn" onclick="bookBed()">Confirm Booking</button>
+
+        <p id="result" style="margin-top:20px;"></p>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const hospitalId = params.get("hospital_id");
+        const bedType = params.get("bed_type");
+
+        document.getElementById("info").innerText =
+            `Hospital ID: ${hospitalId} | Bed Type: ${bedType}`;
+
+        function bookBed() {
+            fetch("/booking/book", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    hospital_id: hospitalId,
+                    bed_type: bedType
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById("result").innerText =
+                        data.message || data.error;
+                });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Patient Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1>Find Hospitals</h1>
+        <p>Search and view available hospitals</p>
+
+        <div id="hospitalList" class="card-grid"></div>
+    </div>
+
+    <script>
+        fetch("/hospital/list")
+            .then(res => res.json())
+            .then(data => {
+                const list = document.getElementById("hospitalList");
+
+                if (data.length === 0) {
+                    list.innerHTML = "<p>No hospitals available</p>";
+                    return;
+                }
+
+                data.forEach(h => {
+                    const card = document.createElement("div");
+                    card.className = "card";
+                    card.innerHTML = `
+                        <h3>${h.name}</h3>
+                        <p>City: ${h.city}</p>
+                        <p>Verified: ${h.verified ? "Yes" : "No"}</p>
+                        <button onclick="viewHospital(${h.id})">
+                            View Beds
+                        </button>
+                    `;
+                    list.appendChild(card);
+                });
+            });
+
+        function viewHospital(id) {
+            window.location.href = "/beds.html?hospital_id=" + id;
+        }
+    </script>
+</body>
+
+</html>
